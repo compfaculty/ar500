@@ -1,0 +1,4 @@
+# Referer prefixes; target URL is appended (percent-encoded), legacy-style.
+https://www.google.com/search?q=
+https://www.bing.com/search?q=
+https://duckduckgo.com/?q=

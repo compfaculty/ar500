@@ -1,0 +1,17 @@
+---
+# Full stack: ansible-playbook site.yml
+# Slices: --tags lab_observe | lab_web | lab_firewall
+# Common layout + .env always run unless you skip all (use --skip-tags always at your own risk).
+# Dry run: ansible-playbook site.yml --check --diff
+- name: AR500 lab target
+  hosts: targets
+  gather_facts: true
+  roles:
+    - role: ar500_lab_common
+      tags: [always]
+    - role: observability
+      tags: [lab_observe]
+    - role: lab_http_targets
+      tags: [lab_web]
+    - role: lab_firewall
+      tags: [lab_firewall]

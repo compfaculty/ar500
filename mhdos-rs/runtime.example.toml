@@ -1,0 +1,32 @@
+# Runtime profile config for `mhdos-rs l7 --config runtime.example.toml`
+# Merge order: CLI flags > values in this file > built-in defaults.
+
+[l7]
+# Required unless provided by CLI.
+url = "https://example.com/path"
+
+# Optional (defaults shown).
+method = "GET"
+workers = 10
+duration_secs = 60
+rpc = 1
+insecure_tls = false
+allow_slow_https = false
+
+# challenge-bypass feature only: BYPASS, DGB, CFB, BOMB, KILLER (see HIGH-RISK-FEATURES.md).
+# killer_fanout = 8
+# bombardier_path = "bombardier"
+# cfb_helper = "/path/to/cookie-helper"
+
+# Optional paths.
+# proxy_file = "proxies.txt"
+# proxy_config = "config.example.toml"
+# useragents_file = "assets/useragents.txt"
+# referers_file = "assets/referers.txt"
+
+# Machine-readable summaries (see RUN_SUMMARY_SCHEMA_VERSION / RUN_PROMETHEUS_EXPORT_VERSION in main.rs).
+# summary_json = false
+# summary_prometheus = false
+
+# Fixed-size all-zero body for POST, STRESS, XMLRPC (upload-bound tests; max 64 MiB).
+# upload_body_bytes = 65536

@@ -1,0 +1,58 @@
+---
+# ---------------------------------------------------------------------------
+# Coexistence: isolated prefix, non-default ports, no mass apt upgrades.
+# Lives under group_vars/targets/ so it merges with connection.secret.yml etc.
+# (Do not add a sibling group_vars/targets.yml — same group + file+dir confuses Ansible.)
+# ---------------------------------------------------------------------------
+ar500_lab_prefix: /opt/ar500-lab
+ar500_lab_compose_dir: "{{ ar500_lab_prefix }}/compose"
+
+# HTTP load target (nginx + whoami backend) — avoid 80/443 if the host already uses them.
+ar500_lab_http_port: 18080
+ar500_lab_http_bind: "0.0.0.0"
+
+# Grafana / Prometheus UI (Prometheus bound to loopback by default).
+ar500_lab_grafana_port: 13000
+ar500_lab_grafana_bind: "0.0.0.0"
+ar500_lab_prometheus_port: 19090
+ar500_lab_prometheus_bind: "127.0.0.1"
+
+# Prometheus scrape target for node_exporter (host:port). Leave empty: scrape
+# node_exporter:9100 on the Compose bridge. Override only for custom layouts.
+ar500_prometheus_node_exporter_target: ""
+
+# Grafana admin (override with -e or vault in real use).
+ar500_lab_grafana_admin_user: admin
+ar500_lab_grafana_admin_password: changeme
+
+# Docker: install only if missing and allowed (does not run dist-upgrade).
+ar500_lab_install_docker: true
+ar500_lab_apt_update_cache: false
+ar500_lab_docker_packages:
+  - docker.io
+  - docker-compose-plugin
+
+# Skip roles without editing the playbook.
+lab_skip_web: false
+lab_skip_observe: false
+
+# Optional: deploy example nftables fragment to the lab prefix (does not load it).
+ar500_lab_deploy_firewall_sample: false
+# Lab CIDR for the example nftables file (adjust to your RFC1918 segment).
+ar500_lab_subnet_cidr: 192.168.1.0/24
+
+# TLS for the lab nginx target (future). When false, HTTP only on ar500_lab_http_port.
+ar500_lab_tls_enabled: false
+# If true, set paths on the target (not modified by roles unless you extend them):
+ar500_lab_tls_cert_path: ""
+ar500_lab_tls_key_path: ""
+
+# Operator “do not touch” lists (documentation + optional assert hooks later).
+ar500_lab_hands_off_packages: []
+ar500_lab_hands_off_paths: []
+ar500_lab_hands_off_services: []
+
+# Which compose profiles to apply when running the full stack (tags still limit roles).
+ar500_lab_compose_profiles:
+  - observe
+  - web

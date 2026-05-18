@@ -1,0 +1,59 @@
+[package]
+name = "mhdos-rs"
+version = "0.1.0"
+edition = "2021"
+description = "Authorized lab HTTP load generator (Layer 7); MHDDoS-inspired, standalone Rust implementation"
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+
+[features]
+default = ["l4"]
+## Non-raw TCP/UDP flood CLI (`mhdos-rs l4`).
+l4 = []
+## Linux-only raw IPv4 TCP SYN packets (`CAP_NET_RAW`). See HIGH-RISK-FEATURES.md.
+raw-l4 = ["dep:libc"]
+## Lab-only UDP reflection probes to addresses in a file; requires env ack. Not default.
+amplification = ["dep:libc"]
+## Raw IPv4 UDP with forged source (requires amplification + Linux); separate env ack.
+amplification-spoof = ["amplification"]
+## CFB/BYPASS/DGB/BOMB/KILLER and challenge env gates; see HIGH-RISK-FEATURES.md.
+challenge-bypass = []
+
+[dependencies]
+anyhow = "1"
+bytes = "1"
+clap = { version = "4", features = ["derive"] }
+fastrand = "2"
+futures-util = { version = "0.3", default-features = false, features = ["std", "alloc"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+ipnet = "2"
+reqwest = { version = "0.12", default-features = false, features = [
+    "rustls-tls",
+    "http2",
+    "socks",
+    "cookies",
+] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+thiserror = "2"
+tokio-rustls = "0.26"
+tokio = { version = "1", features = [
+    "macros",
+    "rt-multi-thread",
+    "signal",
+    "time",
+    "net",
+    "io-util",
+    "fs",
+] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+url = "2"
+urlencoding = "2"
+webpki-roots = "0.26"
+libc = { version = "0.2", optional = true }
+hickory-resolver = { version = "0.24", features = ["tokio-runtime"] }
+
+[dev-dependencies]
+axum = "0.7"

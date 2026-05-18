@@ -1,0 +1,9 @@
+# High-worker short-burst runtime profile.
+[l7]
+url = "https://lab-target.local/api/ping"
+method = "PPS"
+workers = 400
+duration_secs = 30
+rpc = 2
+insecure_tls = true
+allow_slow_https = false

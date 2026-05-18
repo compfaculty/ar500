@@ -1,0 +1,3 @@
+# Example targets file (one URL or host per line; # comments allowed).
+# https://bench.internal/health
+http://127.0.0.1:8080/

@@ -1,0 +1,52 @@
+---
+- name: Skip observability role
+  ansible.builtin.meta: end_role
+  when: lab_skip_observe | default(false) | bool
+
+- name: Ensure prometheus and grafana config directories exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ ar500_lab_compose_dir }}/prometheus"
+    - "{{ ar500_lab_compose_dir }}/grafana/provisioning/datasources"
+    - "{{ ar500_lab_compose_dir }}/grafana/provisioning/dashboards"
+    - "{{ ar500_lab_compose_dir }}/grafana/provisioning/dashboards/json"
+
+- name: Deploy Prometheus config
+  ansible.builtin.template:
+    src: prometheus.yml.j2
+    dest: "{{ ar500_lab_compose_dir }}/prometheus/prometheus.yml"
+    mode: "0644"
+  notify: Restart prometheus observe stack
+
+- name: Deploy Grafana datasource provisioning
+  ansible.builtin.copy:
+    src: grafana-datasource.yml
+    dest: "{{ ar500_lab_compose_dir }}/grafana/provisioning/datasources/ar500-prometheus.yml"
+    mode: "0644"
+  notify: Restart grafana observe stack
+
+- name: Deploy Grafana dashboard provider
+  ansible.builtin.copy:
+    src: grafana-dashboards-provider.yml
+    dest: "{{ ar500_lab_compose_dir }}/grafana/provisioning/dashboards/ar500-provider.yml"
+    mode: "0644"
+
+- name: Install prebuilt Grafana dashboards (Node Exporter Full + AR500 lab impact)
+  ansible.builtin.copy:
+    src: "dashboards/{{ item }}"
+    dest: "{{ ar500_lab_compose_dir }}/grafana/provisioning/dashboards/json/{{ item }}"
+    mode: "0644"
+  loop:
+    - node-exporter-full.json
+    - ar500-mhdos-lab-target.json
+  notify: Restart grafana observe stack
+
+- name: Bring up observability stack (profile observe)
+  ansible.builtin.command:
+    cmd: docker compose --profile observe up -d
+    chdir: "{{ ar500_lab_compose_dir }}"
+  register: ar500_compose_observe
+  changed_when: false

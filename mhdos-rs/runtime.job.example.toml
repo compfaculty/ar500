@@ -1,0 +1,42 @@
+[[scenario]]
+name = "warmup"
+targets_file = "../targets.txt"
+method = "GET"
+workers = 20
+duration_secs = 20
+rpc = 1
+rps_cap = 200
+no_preflight = false
+summary_json = true
+allow_private_targets = true
+interval_json = false
+# audit_log = "run-audit.jsonl"
+# audit_max_bytes = 10485760
+# strict_dns_scope = true
+# resolved_ip_allow_cidrs = "allowed-cidrs.txt"
+
+[[scenario]]
+name = "steady"
+targets_file = "../targets.txt"
+method = "GET"
+workers = 80
+duration_secs = 60
+rpc = 1
+rps_cap = 1000
+no_preflight = true
+summary_json = true
+allow_private_targets = true
+interval_json = false
+
+[[scenario]]
+name = "spike"
+targets_file = "../targets.txt"
+method = "GET"
+workers = 240
+duration_secs = 30
+rpc = 2
+rps_cap = 4000
+no_preflight = true
+summary_json = true
+allow_private_targets = true
+interval_json = false

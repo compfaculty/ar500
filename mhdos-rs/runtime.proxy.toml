@@ -1,0 +1,10 @@
+# Proxy-focused runtime profile.
+[l7]
+url = "https://lab-target.local/"
+method = "GET"
+workers = 40
+duration_secs = 90
+rpc = 1
+proxy_file = "proxies.txt"
+proxy_config = "config.example.toml"
+insecure_tls = true

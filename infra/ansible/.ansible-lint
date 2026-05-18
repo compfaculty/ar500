@@ -1,0 +1,4 @@
+---
+# Lab playbooks use shared ar500_lab_* names across roles; role-prefix rule is noise here.
+skip_list:
+  - var-naming[no-role-prefix]

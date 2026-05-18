@@ -1,0 +1,13 @@
+[project]
+name = "ar500-infra-ansible"
+version = "0"
+description = "Ansible control-node tooling (ansible-core, ansible-lint) for AR500 lab IaC"
+readme = false
+requires-python = ">=3.11"
+dependencies = [
+    "ansible-core>=2.14,<3",
+    "ansible-lint>=24",
+]
+
+[tool.uv]
+package = false

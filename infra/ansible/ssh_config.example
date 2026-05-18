@@ -1,0 +1,18 @@
+# Merge this Host block into your control machine ~/.ssh/config (or include via SSH config Include).
+# Inventory can use ansible_host: kali-z570 and omit ansible_ssh_private_key_file so OpenSSH applies User + IdentityFile from here.
+#
+# Linux / WSL (typical):
+Host kali-z570
+    HostName 192.168.1.129
+    User kali
+    IdentityFile ~/.ssh/kali_ed25519
+    IdentitiesOnly yes
+    ForwardAgent yes
+
+# Windows OpenSSH (adjust user): use forward slashes or quoted path
+# Host kali-z570
+#     HostName 192.168.1.129
+#     User kali
+#     IdentityFile C:/Users/compf/.ssh/kali_ed25519
+#     IdentitiesOnly yes
+#     ForwardAgent yes

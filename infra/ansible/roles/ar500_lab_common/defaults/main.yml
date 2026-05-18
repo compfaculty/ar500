@@ -1,0 +1,15 @@
+---
+# Overridden by group_vars/targets/*.yml (see lab.yml).
+ar500_lab_prefix: /opt/ar500-lab
+ar500_lab_compose_dir: "{{ ar500_lab_prefix }}/compose"
+# Used in role when: clauses — must never be undefined if group_vars fail to load.
+ar500_lab_install_docker: true
+ar500_lab_apt_update_cache: false
+ar500_lab_docker_packages:
+  - docker.io
+  - docker-compose-plugin
+
+# .env holds Grafana admin credentials; 0640 root:<group> lets the SSH user read it for
+# `docker compose` without world-readable permissions. Override group on multi-admin hosts.
+ar500_lab_compose_env_mode: "0640"
+ar500_lab_compose_env_group: "{{ ansible_user | default('root') }}"

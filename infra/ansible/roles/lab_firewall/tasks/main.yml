@@ -1,0 +1,10 @@
+---
+- name: Skip lab_firewall when example fragment is disabled
+  ansible.builtin.meta: end_role
+  when: not (ar500_lab_deploy_firewall_sample | bool)
+
+- name: Deploy example nftables fragment (does not load into nftables)
+  ansible.builtin.template:
+    src: ar500-lab.nft.j2
+    dest: "{{ ar500_lab_prefix }}/nftables-ar500-lab.nft.example"
+    mode: "0644"

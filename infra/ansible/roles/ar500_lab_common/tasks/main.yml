@@ -1,0 +1,77 @@
+---
+- name: Ensure lab prefix directory exists
+  ansible.builtin.file:
+    path: "{{ ar500_lab_prefix }}"
+    state: directory
+    mode: "0755"
+
+- name: Ensure lab compose directory exists
+  ansible.builtin.file:
+    path: "{{ ar500_lab_compose_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Check for docker binary
+  ansible.builtin.command:
+    cmd: which docker
+  register: ar500_which_docker
+  changed_when: false
+  failed_when: false
+
+- name: Install Docker packages (explicit list, no upgrade)
+  ansible.builtin.apt:
+    name: "{{ ar500_lab_docker_packages }}"
+    state: present
+    update_cache: "{{ ar500_lab_apt_update_cache }}"
+  when:
+    - ar500_lab_install_docker | bool
+    - ar500_which_docker.rc != 0
+
+- name: Ensure docker service is enabled and running
+  ansible.builtin.service:
+    name: docker
+    state: started
+    enabled: true
+  when: ar500_which_docker.rc == 0 or ar500_lab_install_docker | bool
+
+- name: Check docker compose v2
+  ansible.builtin.command:
+    cmd: docker compose version
+  register: ar500_docker_compose_v
+  changed_when: false
+  failed_when: false
+
+- name: Install docker-compose-plugin only if compose v2 is missing
+  ansible.builtin.apt:
+    name: docker-compose-plugin
+    state: present
+    update_cache: "{{ ar500_lab_apt_update_cache }}"
+  when: ar500_docker_compose_v.rc != 0
+
+- name: Re-check docker compose v2
+  ansible.builtin.command:
+    cmd: docker compose version
+  register: ar500_docker_compose_v2
+  changed_when: false
+  failed_when: false
+
+- name: Fail if docker compose plugin is still missing
+  ansible.builtin.fail:
+    msg: >-
+      docker compose (v2 plugin) is required. Install docker-compose-plugin with apt
+      or enable ar500_lab_install_docker=true.
+  when: ar500_docker_compose_v2.rc != 0
+
+- name: Copy upstream docker-compose.yml into lab prefix
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../compose/docker-compose.yml"
+    dest: "{{ ar500_lab_compose_dir }}/docker-compose.yml"
+    mode: "0644"
+
+- name: Deploy lab Compose environment file (ports + Grafana admin)
+  ansible.builtin.template:
+    src: compose.env.j2
+    dest: "{{ ar500_lab_compose_dir }}/.env"
+    owner: root
+    group: "{{ ar500_lab_compose_env_group }}"
+    mode: "{{ ar500_lab_compose_env_mode }}"

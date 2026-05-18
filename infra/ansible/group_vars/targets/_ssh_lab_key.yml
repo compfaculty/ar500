@@ -1,0 +1,5 @@
+---
+# Leading _ so this merges before connection.secret.yml / lab.yml (override order).
+# Private key path: infra/ansible/.ssh/ (gitignored). Create: make iac-ssh-bootstrap
+ansible_ssh_private_key_file: "{{ inventory_dir | dirname }}/.ssh/ar500_lab_ed25519"
+ansible_ssh_common_args: "-o IdentitiesOnly=yes -o ForwardAgent=yes"

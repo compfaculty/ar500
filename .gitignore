@@ -1,0 +1,11 @@
+/target
+.venv
+.ansible/
+.vscode/
+# Ansible SSH/sudo secrets (see group_vars/targets/connection.secret.yml.example)
+infra/ansible/group_vars/targets/connection.secret.yml
+# Ansible lab SSH private key (see make iac-ssh-bootstrap)
+infra/ansible/.ssh/
+*.pem
+.env
+allowlist.txt

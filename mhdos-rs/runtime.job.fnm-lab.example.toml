@@ -1,0 +1,53 @@
+# Example multi-phase job shaped for FastNetMon-style EMA/speed windows (defensive lab).
+# See docs/mhdos-rust/FASTNETMON-LAB.md for sensor semantics (speed_calculation_delay,
+# average_calculation_time, threshold_pps / threshold_mbps / threshold_flows).
+#
+# Usage (from mhdos-rs/):
+#   export LAB_HTTP_HAMMER_AUTHORIZED=1
+#   cargo run --release -- job --file runtime.job.fnm-lab.example.toml
+#
+# For overlay with FNM-like smoothing on client metrics, run a scenario with
+# interval_json = true and pipe stdout through scripts/fnm-lab-ema/fnm_ema_from_interval_json.py
+
+[[scenario]]
+# Phase 1: low baseline — fills a few 1 s sensor windows without stressing EMA much.
+name = "fnm_baseline"
+targets_file = "../targets.txt"
+method = "GET"
+workers = 10
+duration_secs = 15
+rpc = 1
+rps_cap = 80
+no_preflight = false
+summary_json = true
+allow_private_targets = true
+interval_json = false
+
+[[scenario]]
+# Phase 2: sustained plateau — hold long enough for default average_calculation_time≈15 s
+# so smoothed PPS/BPS at the sensor approaches the steady level (order-of-magnitude check).
+name = "fnm_plateau"
+targets_file = "../targets.txt"
+method = "GET"
+workers = 60
+duration_secs = 45
+rpc = 1
+rps_cap = 600
+no_preflight = true
+summary_json = true
+allow_private_targets = true
+interval_json = true
+
+[[scenario]]
+# Phase 3: short spike — may trip raw counters differently than EMA; useful for lag/false-negative drills.
+name = "fnm_spike"
+targets_file = "../targets.txt"
+method = "GET"
+workers = 200
+duration_secs = 8
+rpc = 2
+rps_cap = 2500
+no_preflight = true
+summary_json = true
+allow_private_targets = true
+interval_json = true

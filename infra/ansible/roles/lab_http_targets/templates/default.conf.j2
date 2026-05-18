@@ -1,0 +1,23 @@
+server {
+    listen 80;
+    server_name _;
+
+    location / {
+        root /usr/share/nginx/html;
+        index index.html;
+    }
+
+    # Dynamic-ish responses per request (upstream whoami).
+    location /api/ {
+        proxy_pass http://lab_app:80/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+    # Stub status for nginx-prometheus-exporter (lab network only in practice).
+    location = /ar500-nginx-stub {
+        stub_status;
+        access_log off;
+    }
+}

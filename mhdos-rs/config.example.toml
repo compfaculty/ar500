@@ -1,0 +1,28 @@
+# Phase 2: proxy providers — use with `mhdos-rs l7 --proxy-config path/to/this.toml`.
+# Phase 1 flags (`--proxy-file`, etc.) still work; `--proxy-file` + `--proxy-config` merges lists.
+
+[proxy_fetch]
+# Per-provider response bodies are stored here (filename = FNV-1a of URL).
+cache_dir = ".mhdos-proxy-cache"
+# Reuse cache if younger than this many seconds. Set 0 to always re-fetch (still writes cache).
+max_cache_age_secs = 3600
+# Optional User-Agent for provider HTTP GETs.
+# user_agent = "mhdos-rs/0.1"
+# Max time for the reqwest client built for fetches (seconds).
+fetch_timeout_secs = 120
+
+# Optional: probe each unique parsed proxy with HEAD or GET through it before the run.
+[proxy_check]
+enabled = false
+method = "HEAD"
+target_url = "https://example.com/"
+timeout_secs = 8
+concurrency = 32
+
+[[proxy_provider]]
+url = "https://example.com/proxies.txt"
+timeout_secs = 30
+
+# [[proxy_provider]]
+# url = "https://another.example/list.txt"
+# timeout_secs = 15

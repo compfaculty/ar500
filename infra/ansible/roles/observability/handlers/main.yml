@@ -1,0 +1,12 @@
+---
+- name: Restart prometheus observe stack
+  ansible.builtin.command:
+    cmd: docker compose --profile observe restart prometheus
+    chdir: "{{ ar500_lab_compose_dir }}"
+  changed_when: true
+
+- name: Restart grafana observe stack
+  ansible.builtin.command:
+    cmd: docker compose --profile observe restart grafana
+    chdir: "{{ ar500_lab_compose_dir }}"
+  changed_when: true

@@ -1,0 +1,11 @@
+# Default-aggressive lab profile (matches built-in EffectiveL7Config defaults when no CLI/TOML overrides).
+# Use: mhdos-rs l7 --config runtime.aggressive.toml --targets-file targets.txt
+# Dial back with --workers / --duration-secs or a gentler runtime.*.toml.
+
+[l7]
+method = "GET"
+workers = 256
+duration_secs = 120
+rpc = 1
+insecure_tls = false
+allow_slow_https = false

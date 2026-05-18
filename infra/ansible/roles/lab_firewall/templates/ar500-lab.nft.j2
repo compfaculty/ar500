@@ -1,0 +1,6 @@
+# Example fragment — NOT a complete nftables ruleset.
+# Merge into your existing `table inet filter` / `chain input` (or include from a file you `nft -f`).
+# Review ordering vs default policy; test on a console session before applying remotely.
+#
+# Illustrative rule (adjust interface/chain as needed):
+#   tcp dport { {{ ar500_lab_http_port }}, {{ ar500_lab_grafana_port }} }} ip saddr {{ ar500_lab_subnet_cidr }} accept

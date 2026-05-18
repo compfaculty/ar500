@@ -1,0 +1,32 @@
+---
+- name: Skip lab HTTP target role
+  ansible.builtin.meta: end_role
+  when: lab_skip_web | default(false) | bool
+
+- name: Ensure nginx config directories exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ ar500_lab_compose_dir }}/nginx"
+    - "{{ ar500_lab_compose_dir }}/nginx/html"
+
+- name: Deploy lab nginx site config
+  ansible.builtin.template:
+    src: default.conf.j2
+    dest: "{{ ar500_lab_compose_dir }}/nginx/default.conf"
+    mode: "0644"
+
+- name: Deploy static index page
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: "{{ ar500_lab_compose_dir }}/nginx/html/index.html"
+    mode: "0644"
+
+- name: Bring up lab HTTP stack (profile web)
+  ansible.builtin.command:
+    cmd: docker compose --profile web up -d
+    chdir: "{{ ar500_lab_compose_dir }}"
+  register: ar500_compose_web
+  changed_when: false

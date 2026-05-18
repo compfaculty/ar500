@@ -1,0 +1,9 @@
+# Baseline runtime profile for stable reference runs.
+[l7]
+url = "https://lab-target.local/"
+method = "GET"
+workers = 10
+duration_secs = 60
+rpc = 1
+insecure_tls = false
+allow_slow_https = false
