@@ -5,7 +5,7 @@ description = "Ansible control-node tooling (ansible-core, ansible-lint) for AR5
 readme = false
 requires-python = ">=3.11"
 dependencies = [
-    "ansible-core>=2.14,<3",
+    "ansible-core>=2.19.11rc1,<3",
     "ansible-lint>=24",
 ]
 
